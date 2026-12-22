@@ -21,7 +21,7 @@ class AuthorizationTimestampAndCacheTest extends AbstractPostgresTest {
 
     private static final String DID = "did:web:timestamp.example:issuer";
     private static final Instant CACHE_TEST_INSTANT = Instant.parse("2030-01-01T00:00:00Z");
-    private static final String CACHE_KEY = DID + "|FarmerCredential|1893456000";
+    private static final String CACHE_KEY = DID + "|FarmerCredential|2030-01-01T00:00:00Z";
 
     private static final RequestPostProcessor ADMIN = request -> {
         var authenticated = httpBasic(ADMIN_USER, ADMIN_PASSWORD).postProcessRequest(request);
