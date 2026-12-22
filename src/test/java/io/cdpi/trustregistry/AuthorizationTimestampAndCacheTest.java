@@ -8,9 +8,11 @@ import io.cdpi.trustregistry.config.SecurityConfig;
 import java.time.Instant;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cache.CacheManager;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
 
-class AuthorizationTimestampAndCacheTest extends AbstractPostgresTest {
+class AuthorizationTimestampAndCacheTest extends AbstractPostgresTest {\n    @Autowired CacheManager cacheManager;
     private static final String DID = "did:web:timestamp.example:issuer";
     private static final RequestPostProcessor ADMIN = request -> {
         var authenticated = httpBasic(ADMIN_USER, ADMIN_PASSWORD).postProcessRequest(request);
@@ -91,7 +93,7 @@ class AuthorizationTimestampAndCacheTest extends AbstractPostgresTest {
         mvc.perform(patch("/v1/admin/issuers/{id}/status", DID).with(ADMIN)
                 .contentType(MediaType.APPLICATION_JSON).content("{\"status\":\"INACTIVE\"}"))
             .andExpect(status().isOk());
-        checkAt(Instant.parse("2030-01-01T00:00:00Z"), false, "ISSUER_INACTIVE");
+        checkAt(Instant.parse("2030-01-01T00:00:00Z"), false, "ISSUER_INACTIVE");\n        org.junit.jupiter.api.Assertions.assertNotNull(cacheManager.getCache("authorization-decisions")\n            .get(DID + "|FarmerCredential|1893456000"));
 
         mvc.perform(patch("/v1/admin/issuers/{id}/status", DID).with(ADMIN)
                 .contentType(MediaType.APPLICATION_JSON).content("{\"status\":\"ACTIVE\"}"))
