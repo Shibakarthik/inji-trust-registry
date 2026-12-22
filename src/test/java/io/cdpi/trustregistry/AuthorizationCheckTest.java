@@ -28,6 +28,13 @@ class AuthorizationCheckTest extends AbstractPostgresTest {
     }
 
     @Test
+    void suspendedIssuer_isDeniedWithExplicitReason() throws Exception {
+        long id = insertIssuer(ISSUER, "SUSPENDED");
+        insertAuthorization(id, "FarmerCredential", "ACTIVE");
+        assertDecision(ISSUER, "FarmerCredential", false, "ISSUER_SUSPENDED");
+    }
+
+    @Test
     void activeIssuerWithoutMapping_CREDENTIAL_TYPE_NOT_AUTHORIZED() throws Exception {
         long id = insertIssuer(ISSUER, "ACTIVE");
         insertAuthorization(id, "FarmerCredential", "ACTIVE");
