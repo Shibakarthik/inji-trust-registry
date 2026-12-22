@@ -28,7 +28,7 @@ public class AuthorizationDecisionCache {
      */
     @Transactional(readOnly = true)
     @Cacheable(cacheNames = "authorization-decisions",
-        key = "#p0 + '|' + #p1 + '|' + #p2.getEpochSecond()")
+        key = "#p0 + '|' + #p1 + '|' + #p2.toString()")
     public ReasonCode evaluate(String issuerId, String credentialType, Instant at) {
         Optional<Issuer> issuerResult = issuers.findByDid(issuerId);
         if (issuerResult.isEmpty()) return ReasonCode.ISSUER_NOT_FOUND;
