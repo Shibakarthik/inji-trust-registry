@@ -64,7 +64,6 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/v1/authorizations/check").permitAll()
                 .requestMatchers(HttpMethod.GET, "/v1/openapi.json", "/v1/openapi.json/**",
                         "/v3/api-docs", "/v3/api-docs/**", "/swagger-ui.html", "/swagger-ui/**").permitAll()
-                .requestMatchers(HttpMethod.GET, "/actuator/health", "/actuator/health/**").permitAll()
                 .requestMatchers(MISSING_ADMIN_REQUEST_HEADER).denyAll()
                 .requestMatchers("/v1/admin/**").hasRole(ADMIN_ROLE)
                 .anyRequest().denyAll())
