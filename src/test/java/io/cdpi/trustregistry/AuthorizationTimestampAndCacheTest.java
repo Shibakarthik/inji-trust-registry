@@ -1,19 +1,28 @@
 package io.cdpi.trustregistry;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.httpBasic;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 import io.cdpi.trustregistry.config.SecurityConfig;
+import io.cdpi.trustregistry.domain.ReasonCode;
 import java.time.Instant;
 import org.junit.jupiter.api.Test;
-import org.springframework.http.MediaType;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cache.CacheManager;
+import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
 
-class AuthorizationTimestampAndCacheTest extends AbstractPostgresTest {\n    @Autowired CacheManager cacheManager;
+class AuthorizationTimestampAndCacheTest extends AbstractPostgresTest {
+    @Autowired
+    CacheManager cacheManager;
+
     private static final String DID = "did:web:timestamp.example:issuer";
+    private static final Instant CACHE_TEST_INSTANT = Instant.parse("2030-01-01T00:00:00Z");
+    private static final String CACHE_KEY = DID + "|FarmerCredential|1893456000";
+
     private static final RequestPostProcessor ADMIN = request -> {
         var authenticated = httpBasic(ADMIN_USER, ADMIN_PASSWORD).postProcessRequest(request);
         authenticated.addHeader(SecurityConfig.ADMIN_REQUEST_HEADER, SecurityConfig.ADMIN_REQUEST_HEADER_VALUE);
@@ -89,21 +98,25 @@ class AuthorizationTimestampAndCacheTest extends AbstractPostgresTest {\n    @Au
         createIssuer("null", "null");
         createAuthorization("null", "null");
 
-        checkAt(Instant.parse("2030-01-01T00:00:00Z"), true, "ISSUER_AUTHORIZED");
+        checkAt(CACHE_TEST_INSTANT, true, "ISSUER_AUTHORIZED");
+        assertNotNull(cacheManager.getCache("authorization-decisions").get(CACHE_KEY));
+        assertEquals(ReasonCode.ISSUER_AUTHORIZED, cacheManager.getCache("authorization-decisions").get(CACHE_KEY).get());
+
         mvc.perform(patch("/v1/admin/issuers/{id}/status", DID).with(ADMIN)
                 .contentType(MediaType.APPLICATION_JSON).content("{\"status\":\"INACTIVE\"}"))
             .andExpect(status().isOk());
-        checkAt(Instant.parse("2030-01-01T00:00:00Z"), false, "ISSUER_INACTIVE");\n        org.junit.jupiter.api.Assertions.assertEquals(io.cdpi.trustregistry.domain.ReasonCode.ISSUER_AUTHORIZED,
-            cacheManager.getCache("authorization-decisions").get(DID + "|FarmerCredential|1893456000").get());
+        checkAt(CACHE_TEST_INSTANT, false, "ISSUER_INACTIVE");
+        assertEquals(ReasonCode.ISSUER_INACTIVE, cacheManager.getCache("authorization-decisions").get(CACHE_KEY).get());
 
         mvc.perform(patch("/v1/admin/issuers/{id}/status", DID).with(ADMIN)
                 .contentType(MediaType.APPLICATION_JSON).content("{\"status\":\"ACTIVE\"}"))
             .andExpect(status().isOk());
-        checkAt(Instant.parse("2030-01-01T00:00:00Z"), true, "ISSUER_AUTHORIZED");
+        checkAt(CACHE_TEST_INSTANT, true, "ISSUER_AUTHORIZED");
 
         mvc.perform(post("/v1/admin/issuers/{id}/authorizations/{t}/revoke", DID, "FarmerCredential").with(ADMIN))
             .andExpect(status().isOk());
-        checkAt(Instant.parse("2030-01-01T00:00:00Z"), false, "AUTHORIZATION_REVOKED");
+        checkAt(CACHE_TEST_INSTANT, false, "AUTHORIZATION_REVOKED");
+        assertEquals(ReasonCode.AUTHORIZATION_REVOKED, cacheManager.getCache("authorization-decisions").get(CACHE_KEY).get());
     }
 
     @Test
