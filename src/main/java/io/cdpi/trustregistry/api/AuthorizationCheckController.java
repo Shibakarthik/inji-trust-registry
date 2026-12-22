@@ -34,7 +34,7 @@ public class AuthorizationCheckController {
         summary = "Check issuer authorisation for a credential type at an optional instant",
         description = """
             Public, unauthenticated, read-only API. The optional 'at' parameter is an ISO-8601 instant with offset,
-            for example 2026-11-06T08:30:00Z. If omitted, the current UTC instant is used. Evaluation precision is one second (fractional seconds are truncated).
+            for example 2026-11-06T08:30:00Z. If omitted, the current UTC instant is used. Caller-supplied fractional seconds are preserved; the default current-time evaluation is rounded down to the second for cache reuse.
             validFrom is inclusive and validUntil is exclusive for both issuer and credential authorisation.
             A policy denial is HTTP 200 with authorised=false and a reason code. Technical failures are 5xx problem
             responses and are never interpreted as an authorisation denial.
@@ -57,7 +57,7 @@ public class AuthorizationCheckController {
             @RequestParam("issuerId") String issuerId,
             @Parameter(description = "Exact credential type", example = "FarmerCredential", required = true)
             @RequestParam("credentialType") String credentialType,
-            @Parameter(description = "Optional ISO-8601 instant with UTC offset; defaults to now; fractional seconds are truncated",
+            @Parameter(description = "Optional ISO-8601 instant with UTC offset; defaults to now; fractional seconds are preserved",
                 example = "2026-11-06T08:30:00Z")
             @RequestParam(value = "at", required = false) Instant at) {
         Patterns.requireIssuerId(issuerId);
