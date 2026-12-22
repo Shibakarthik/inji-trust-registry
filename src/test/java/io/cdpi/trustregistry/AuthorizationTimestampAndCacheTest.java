@@ -68,12 +68,12 @@ class AuthorizationTimestampAndCacheTest extends AbstractPostgresTest {
 
     @Test
     void authorizationValidityIsInclusiveAtStartAndExclusiveAtEnd() throws Exception {
-        Instant from = Instant.parse("2030-01-01T00:00:00Z");
+        Instant from = Instant.parse("2030-01-01T00:00:00.500Z");
         Instant until = Instant.parse("2030-02-01T00:00:00Z");
         createIssuer("null", "null");
         createAuthorization("\"" + from + "\"", "\"" + until + "\"");
 
-        checkAt(from.minusSeconds(1), false, "AUTHORIZATION_NOT_YET_VALID");
+        checkAt(from.minusMillis(1), false, "AUTHORIZATION_NOT_YET_VALID");
         checkAt(from, true, "ISSUER_AUTHORIZED");
         checkAt(until, false, "AUTHORIZATION_EXPIRED");
     }
