@@ -48,7 +48,7 @@ class OpenApiSpecTest extends AbstractPostgresTest {
             .path("properties").path("reason");
         assertFalse(reasons.isMissingNode());
         String all = spec.toString();
-        for (String code : new String[] {"ISSUER_AUTHORIZED", "ISSUER_NOT_FOUND", "ISSUER_INACTIVE",
+        for (String code : new String[] {"ISSUER_AUTHORIZED", "ISSUER_NOT_FOUND", "ISSUER_INACTIVE", "ISSUER_SUSPENDED",
                 "CREDENTIAL_TYPE_NOT_AUTHORIZED", "AUTHORIZATION_REVOKED"}) {
             assertTrue(all.contains(code), "reason code not in spec: " + code);
         }
