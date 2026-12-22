@@ -48,7 +48,7 @@ class OpenApiSpecTest extends AbstractPostgresTest {
             .path("properties").path("reason");
         assertFalse(reasons.isMissingNode());
         String all = spec.toString();
-        for (String code : new String[] {"ISSUER_AUTHORIZED", "ISSUER_NOT_FOUND", "ISSUER_INACTIVE",
+        for (String code : new String[] {"ISSUER_AUTHORIZED", "ISSUER_NOT_FOUND", "ISSUER_INACTIVE", "ISSUER_SUSPENDED",
                 "CREDENTIAL_TYPE_NOT_AUTHORIZED", "AUTHORIZATION_REVOKED"}) {
             assertTrue(all.contains(code), "reason code not in spec: " + code);
         }
@@ -89,4 +89,25 @@ class OpenApiSpecTest extends AbstractPostgresTest {
         }
         assertEquals(9, adminOperations);
     }
+    @Test
+    void timestampParameterAndValidityReasonsAreInTheOpenApiContract() throws Exception {
+        JsonNode spec = spec();
+        JsonNode op = spec.path("paths").path("/v1/authorizations/check").path("get");
+        boolean hasAt = false;
+        for (JsonNode parameter : op.path("parameters")) {
+            if ("at".equals(parameter.path("name").asText())) {
+                hasAt = true;
+                assertEquals("query", parameter.path("in").asText());
+                assertFalse(parameter.path("required").asBoolean());
+                assertTrue(parameter.path("schema").toString().contains("date-time"));
+            }
+        }
+        assertTrue(hasAt, "optional at query parameter missing");
+        String all = spec.toString();
+        for (String code : new String[] {"ISSUER_NOT_YET_VALID", "ISSUER_EXPIRED",
+                "AUTHORIZATION_NOT_YET_VALID", "AUTHORIZATION_EXPIRED"}) {
+            assertTrue(all.contains(code), "timestamp reason code missing: " + code);
+        }
+    }
+
 }

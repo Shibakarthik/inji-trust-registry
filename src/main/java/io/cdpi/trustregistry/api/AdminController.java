@@ -95,7 +95,7 @@ public class AdminController {
         content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
     public AuthorizationResponse authorize(@PathVariable String issuerId,
                                            @Valid @RequestBody AuthorizationRequest request) {
-        return service.authorize(issuerId, request.credentialType());
+        return service.authorize(issuerId, request);
     }
 
     @GetMapping("/issuers/{issuerId}/authorizations")
