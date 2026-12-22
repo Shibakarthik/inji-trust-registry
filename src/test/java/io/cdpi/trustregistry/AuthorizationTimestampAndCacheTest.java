@@ -93,7 +93,8 @@ class AuthorizationTimestampAndCacheTest extends AbstractPostgresTest {\n    @Au
         mvc.perform(patch("/v1/admin/issuers/{id}/status", DID).with(ADMIN)
                 .contentType(MediaType.APPLICATION_JSON).content("{\"status\":\"INACTIVE\"}"))
             .andExpect(status().isOk());
-        checkAt(Instant.parse("2030-01-01T00:00:00Z"), false, "ISSUER_INACTIVE");\n        org.junit.jupiter.api.Assertions.assertNotNull(cacheManager.getCache("authorization-decisions")\n            .get(DID + "|FarmerCredential|1893456000"));
+        checkAt(Instant.parse("2030-01-01T00:00:00Z"), false, "ISSUER_INACTIVE");\n        org.junit.jupiter.api.Assertions.assertEquals(io.cdpi.trustregistry.domain.ReasonCode.ISSUER_AUTHORIZED,
+            cacheManager.getCache("authorization-decisions").get(DID + "|FarmerCredential|1893456000").get());
 
         mvc.perform(patch("/v1/admin/issuers/{id}/status", DID).with(ADMIN)
                 .contentType(MediaType.APPLICATION_JSON).content("{\"status\":\"ACTIVE\"}"))
