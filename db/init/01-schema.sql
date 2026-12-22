@@ -11,7 +11,7 @@ CREATE TABLE trust.issuer (
     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     CONSTRAINT uq_issuer_did UNIQUE (did),
-    CONSTRAINT ck_issuer_status CHECK (status IN ('ACTIVE', 'INACTIVE')),
+    CONSTRAINT ck_issuer_status CHECK (status IN ('ACTIVE', 'INACTIVE', 'SUSPENDED')),
     CONSTRAINT ck_issuer_validity_window CHECK (valid_from IS NULL OR valid_until IS NULL OR valid_from < valid_until)
 );
 
