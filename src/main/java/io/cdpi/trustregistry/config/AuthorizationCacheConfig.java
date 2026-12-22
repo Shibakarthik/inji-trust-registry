@@ -17,7 +17,7 @@ public class AuthorizationCacheConfig {
         CaffeineCacheManager manager = new CaffeineCacheManager("authorization-decisions");
         manager.setCaffeine(Caffeine.newBuilder()
             .maximumSize(50_000)
-            .expireAfterWrite(Duration.ofSeconds(1))
+            .expireAfterWrite(Duration.ofSeconds(10))
             .recordStats());
         return manager;
     }
