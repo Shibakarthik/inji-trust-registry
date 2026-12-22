@@ -26,7 +26,7 @@ public class AuthorizationCheckService {
     public AuthorizationCheckResponse check(String issuerId, String credentialType, Instant requestedAt) {
         Patterns.requireIssuerId(issuerId);
         Patterns.requireCredentialType(credentialType);
-        Instant evaluatedAt = (requestedAt == null ? clock.instant() : requestedAt).truncatedTo(ChronoUnit.SECONDS);
+        Instant evaluatedAt = requestedAt == null ? clock.instant().truncatedTo(ChronoUnit.SECONDS) : requestedAt;
         ReasonCode reason = decisions.evaluate(issuerId, credentialType, evaluatedAt);
         return new AuthorizationCheckResponse(issuerId, credentialType,
             reason == ReasonCode.ISSUER_AUTHORIZED, reason, evaluatedAt, API_VERSION);
