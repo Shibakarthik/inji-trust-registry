@@ -34,6 +34,7 @@ public class AuthorizationDecisionCache {
         if (issuerResult.isEmpty()) return ReasonCode.ISSUER_NOT_FOUND;
 
         Issuer issuer = issuerResult.get();
+        if (issuer.getStatus() == IssuerStatus.SUSPENDED) return ReasonCode.ISSUER_SUSPENDED;
         if (issuer.getStatus() != IssuerStatus.ACTIVE) return ReasonCode.ISSUER_INACTIVE;
         if (issuer.getValidFrom() != null && at.isBefore(issuer.getValidFrom())) return ReasonCode.ISSUER_NOT_YET_VALID;
         if (issuer.getValidUntil() != null && !at.isBefore(issuer.getValidUntil())) return ReasonCode.ISSUER_EXPIRED;
